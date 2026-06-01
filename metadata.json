@@ -1,0 +1,6 @@
+{
+  "name": "법무법인 율인 부산분사무소",
+  "description": "법무법인 율인 부산분사무소의 실시간 1:1 방문 및 전화 상담 예약 관리 플랫폼입니다. 실시간 예약 신청과 변호사 전용 사건 심사 어드민 원장 관리 및 실시간 SMTP 마스터 알람 전송 기능을 통합 지원합니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
