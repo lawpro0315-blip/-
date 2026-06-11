@@ -420,6 +420,7 @@ interface HomeViewProps {
 function HomeView({ setActiveTab, setBookingSelectedArea }: HomeViewProps) {
   const [selectedPractice, setSelectedPractice] = useState<string>('civil');
   const [activeCase, setActiveCase] = useState<string>('case_01');
+  const [activeCaseCategory, setActiveCaseCategory] = useState<string>('all');
   const [mobilePracticeModalOpen, setMobilePracticeModalOpen] = useState<boolean>(false);
   const [mobileCaseModalOpen, setMobileCaseModalOpen] = useState<boolean>(false);
   const [mobileLawyerModalOpen, setMobileLawyerModalOpen] = useState<boolean>(false);
@@ -442,6 +443,10 @@ function HomeView({ setActiveTab, setBookingSelectedArea }: HomeViewProps) {
   };
 
   const currentPractice = practiceAreas.find(p => p.id === selectedPractice) || practiceAreas[0];
+
+  const filteredCases = activeCaseCategory === 'all'
+    ? successCases
+    : successCases.filter(c => c.area === activeCaseCategory);
 
   const handleBookingShortcut = (areaTitle: string) => {
     let mappingKey = '민사';
@@ -1136,10 +1141,43 @@ function HomeView({ setActiveTab, setBookingSelectedArea }: HomeViewProps) {
             <div className="mx-auto mt-5 h-[2px] w-12 bg-[#caa76b]"></div>
           </div>
 
+          {/* Category Tabs */}
+          <div className="mt-8 flex flex-wrap justify-center gap-2 sm:gap-3 px-2">
+            {[
+              { id: 'all', label: '전체 사례', count: successCases.length },
+              { id: '민사', label: '민사 사건', count: successCases.filter(c => c.area === '민사').length },
+              { id: '형사', label: '형사 사건', count: successCases.filter(c => c.area === '형사').length },
+              { id: '가사', label: '가사·이혼', count: successCases.filter(c => c.area === '가사').length },
+            ].map((tab) => {
+              const isActive = activeCaseCategory === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    setActiveCaseCategory(tab.id);
+                    const filtered = tab.id === 'all' 
+                      ? successCases 
+                      : successCases.filter(c => c.area === tab.id);
+                    if (filtered.length > 0) {
+                      setActiveCase(filtered[0].id);
+                    }
+                  }}
+                  className={`flex items-center gap-2 rounded-sm border px-3.5 py-2 sm:px-5 sm:py-2.5 text-xs font-semibold tracking-wider transition-all duration-300 cursor-pointer ${
+                    isActive
+                      ? 'bg-slate-900 border-[#caa76b] text-white shadow-xl shadow-[#caa76b]/5 font-bold'
+                      : 'bg-slate-900/30 border-slate-800 text-slate-400 hover:bg-slate-900/60 hover:text-white hover:border-slate-700'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
           <div className="mt-12 hidden lg:grid lg:grid-cols-12 gap-8">
             {/* Sidebar List Links */}
-            <div className="lg:col-span-4 flex flex-col space-y-3">
-              {successCases.map((cs) => (
+            <div className="lg:col-span-4 flex flex-col space-y-3 max-h-[660px] overflow-y-auto pr-1 select-none">
+              {filteredCases.map((cs) => (
                 <button
                   key={cs.id}
                   onClick={() => setActiveCase(cs.id)}
@@ -1195,33 +1233,33 @@ function HomeView({ setActiveTab, setBookingSelectedArea }: HomeViewProps) {
                       </div>
                     </div>
 
-                    <div className="space-y-5 leading-relaxed text-slate-300">
+                    <div className="space-y-6 leading-relaxed text-slate-300">
                       <div>
-                        <h4 className="font-bold text-red-400 flex items-center gap-2">
+                        <h4 className="font-sans font-bold text-[14.5px] lg:text-[15.5px] text-red-400 flex items-center gap-2">
                           <AlertCircle className="h-4.5 w-4.5 text-red-500 shrink-0" />
-                          <span>① 1. 사건 내용</span>
+                          <span>사건 내용</span>
                         </h4>
-                        <p className="mt-2 text-[13px] text-slate-400 pl-6.5 border-l border-slate-800 leading-relaxed whitespace-pre-line">
+                        <p className="mt-3 text-[13.5px] lg:text-[14.5px] text-slate-300 pl-6 border-l-2 border-red-500/20 leading-relaxed lg:leading-loose whitespace-pre-line">
                           {target.caseContent}
                         </p>
                       </div>
 
-                      <div className="border-t border-slate-800/40 pt-4">
-                        <h4 className="font-bold text-[#caa76b] flex items-center gap-2">
+                      <div className="border-t border-slate-800/50 pt-5">
+                        <h4 className="font-sans font-bold text-[14.5px] lg:text-[15.5px] text-[#caa76b] flex items-center gap-2">
                           <MessageSquare className="h-4.5 w-4.5 text-[#caa76b] shrink-0" />
-                          <span>② 2. 변론 내용</span>
+                          <span>변론 내용</span>
                         </h4>
-                        <p className="mt-2 text-[13px] text-slate-400 pl-6.5 border-l border-slate-800 leading-relaxed whitespace-pre-line">
+                        <p className="mt-3 text-[13.5px] lg:text-[14.5px] text-slate-300 pl-6 border-l-2 border-[#caa76b]/20 leading-relaxed lg:leading-loose whitespace-pre-line">
                           {target.defenseContent}
                         </p>
                       </div>
 
-                      <div className="border-t border-slate-800/40 pt-4">
-                        <h4 className="font-bold text-emerald-400 flex items-center gap-2">
+                      <div className="border-t border-slate-800/50 pt-5">
+                        <h4 className="font-sans font-bold text-[14.5px] lg:text-[15.5px] text-emerald-400 flex items-center gap-2">
                           <CheckCircle2 className="h-4.5 w-4.5 text-emerald-500 shrink-0" />
-                          <span>③ 3. 판결 결과</span>
+                          <span>판결 결과</span>
                         </h4>
-                        <div className="mt-2.5 bg-slate-950/70 border border-slate-800 p-4.5 rounded-sm text-[13px] text-slate-200 pl-6.5 leading-relaxed font-bold">
+                        <div className="mt-3 bg-slate-950/70 border border-emerald-500/10 p-5 rounded-sm text-[13.5px] lg:text-[14.5px] text-emerald-50/90 pl-6 border-l-2 border-l-emerald-400 leading-relaxed lg:leading-loose font-bold">
                           {target.resultContent}
                         </div>
                       </div>
@@ -1233,8 +1271,8 @@ function HomeView({ setActiveTab, setBookingSelectedArea }: HomeViewProps) {
           </div>
 
           {/* Mobile Success Cases - Modern Clean List of Cards */}
-          <div className="mt-8 block lg:hidden space-y-3">
-            {successCases.map((cs) => (
+          <div className="mt-8 block lg:hidden space-y-4 font-sans">
+            {filteredCases.map((cs) => (
               <button
                 key={cs.id}
                 type="button"
@@ -1242,19 +1280,38 @@ function HomeView({ setActiveTab, setBookingSelectedArea }: HomeViewProps) {
                   setActiveCase(cs.id);
                   setMobileCaseModalOpen(true);
                 }}
-                className="w-full text-left bg-slate-900/40 border border-slate-800 hover:border-slate-700 rounded-sm p-4 flex flex-col justify-between cursor-pointer transition active:scale-98"
+                className="w-full text-left bg-gradient-to-r from-slate-900 to-[#0e1424] border border-slate-800 hover:border-[#caa76b]/40 rounded-sm p-5 flex flex-col justify-between cursor-pointer transition duration-200 active:scale-[0.99] relative overflow-hidden shadow-xl"
               >
                 <div className="flex items-center justify-between w-full">
-                  <span className="text-[10px] bg-[#caa76b]/10 border border-[#caa76b]/20 px-1.5 py-0.5 text-[#caa76b] rounded-sm font-bold">
-                    {cs.area} 전문
-                  </span>
-                  <span className="text-[9px] text-slate-500 font-bold tracking-wider">사건번호 보안필</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] bg-[#caa76b]/10 border border-[#caa76b]/30 px-2.5 py-0.5 text-[#caa76b] rounded-sm font-bold tracking-wider">
+                      {cs.area} 전문
+                    </span>
+                    <span className="inline-flex items-center text-[9px] text-slate-500 font-bold bg-slate-950/40 px-1.5 py-0.5 rounded-sm">
+                      <Lock className="h-2.5 w-2.5 text-slate-600 mr-0.5" />
+                      사건 보안필
+                    </span>
+                  </div>
+                  <span className="text-[10px] text-slate-500 font-bold tracking-tight">부산사무소 선례</span>
                 </div>
-                <h4 className="font-serif font-bold text-white text-[13.5px] mt-2.5 leading-snug">{cs.title}</h4>
-                <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-800/40 w-full">
-                  <span className="text-xs text-[#caa76b] font-black">{cs.resultBadge}</span>
-                  <span className="text-[10px] text-slate-400 font-bold flex items-center gap-0.5">
-                    판결 내용 보기 <ChevronRight className="h-3.5 w-3.5 text-[#caa76b]" />
+                
+                <h4 className="font-serif font-bold text-white text-[15.5px] mt-3.5 leading-relaxed tracking-tight">
+                  {cs.title}
+                </h4>
+
+                <div className="mt-4 p-3 bg-slate-950/70 rounded-xs border border-slate-850">
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className="text-[9px] font-bold text-[#caa76b] uppercase tracking-wider">최종 결과</span>
+                  </div>
+                  <p className="text-xs text-slate-100 font-black leading-snug">
+                    {cs.resultBadge}
+                  </p>
+                </div>
+                
+                <div className="flex items-center justify-between mt-4 pt-3.5 border-t border-slate-800/40 w-full text-[11px]">
+                  <span className="text-[10px] text-slate-500 font-medium">※ 본 판결은 법무법인 율인 선고완료본입니다.</span>
+                  <span className="text-[#caa76b] font-bold flex items-center gap-0.5 shrink-0 hover:underline">
+                    심층 분석 보기 <ChevronRight className="h-4 w-4" />
                   </span>
                 </div>
               </button>
@@ -1293,14 +1350,14 @@ function HomeView({ setActiveTab, setBookingSelectedArea }: HomeViewProps) {
                     >
                       {/* Top Header */}
                       <div className="sticky top-0 bg-[#0e1424] px-5 py-4 border-b border-slate-800 flex items-center justify-between z-10 shadow-md">
-                        <div className="space-y-0.5 pr-2">
-                          <span className="text-[9px] uppercase font-black tracking-widest text-[#caa76b]">CASE HISTORY SPECIFICATION</span>
-                          <h3 className="font-serif text-[13px] sm:text-sm font-extrabold text-white">[{target.area}] {target.title}</h3>
+                        <div className="space-y-1 pr-2">
+                          <span className="text-[9px] uppercase font-black tracking-widest text-[#caa76b]">SUCCESS CASE BRIEFING</span>
+                          <h3 className="font-serif text-[15px] sm:text-base font-black text-white leading-snug">[{target.area}] {target.title}</h3>
                         </div>
                         <button 
                           type="button"
                           onClick={() => setMobileCaseModalOpen(false)}
-                          className="p-1.5 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition shrink-0 cursor-pointer"
+                          className="p-1.5 rounded-full hover:bg-slate-850 text-slate-400 hover:text-white transition shrink-0 cursor-pointer"
                         >
                           <X className="h-5 w-5" />
                         </button>
@@ -1314,33 +1371,33 @@ function HomeView({ setActiveTab, setBookingSelectedArea }: HomeViewProps) {
                           </span>
                         </div>
 
-                        <div className="space-y-4 text-slate-300">
-                          <div className="space-y-1.5">
-                            <h4 className="font-bold text-red-400 flex items-center gap-1.5">
-                              <AlertCircle className="h-3.5 w-3.5 text-red-500 shrink-0" />
-                              <span>① 사건 내용</span>
+                        <div className="space-y-5 text-slate-300">
+                          <div className="space-y-2">
+                            <h4 className="font-sans font-bold text-[13px] text-red-400 flex items-center gap-1.5">
+                              <AlertCircle className="h-4 w-4 text-red-500 shrink-0" />
+                              <span>사건 내용</span>
                             </h4>
-                            <p className="text-[11px] sm:text-xs text-slate-400 pl-5.5 border-l border-slate-800 leading-relaxed whitespace-pre-line font-medium">
+                            <p className="text-[12px] sm:text-[13px] text-slate-300 pl-4 border-l-2 border-red-500/20 leading-relaxed whitespace-pre-line font-medium">
                               {target.caseContent}
                             </p>
                           </div>
 
-                          <div className="border-t border-slate-800/40 pt-4 space-y-1.5">
-                            <h4 className="font-bold text-[#caa76b] flex items-center gap-1.5">
-                              <MessageSquare className="h-3.5 w-3.5 text-[#caa76b] shrink-0" />
-                              <span>② 소송 전략</span>
+                          <div className="border-t border-slate-800/45 pt-4 space-y-2">
+                            <h4 className="font-sans font-bold text-[13px] text-[#caa76b] flex items-center gap-1.5">
+                              <MessageSquare className="h-4 w-4 text-[#caa76b] shrink-0" />
+                              <span>변론 내용</span>
                             </h4>
-                            <p className="text-[11px] sm:text-xs text-slate-400 pl-5.5 border-l border-slate-800 leading-relaxed whitespace-pre-line font-medium">
+                            <p className="text-[12px] sm:text-[13px] text-slate-300 pl-4 border-l-2 border-[#caa76b]/20 leading-relaxed whitespace-pre-line font-medium">
                               {target.defenseContent}
                             </p>
                           </div>
 
-                          <div className="border-t border-slate-800/40 pt-4 space-y-2">
-                            <h4 className="font-bold text-emerald-400 flex items-center gap-1.5">
-                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                              <span>③ 선고 결과</span>
+                          <div className="border-t border-slate-800/45 pt-4 space-y-2">
+                            <h4 className="font-sans font-bold text-[13px] text-emerald-400 flex items-center gap-1.5">
+                              <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                              <span>판결 결과</span>
                             </h4>
-                            <div className="bg-slate-950/80 border border-slate-800 p-3.5 rounded-sm text-[11px] sm:text-xs text-slate-200 pl-5.5 leading-relaxed font-bold">
+                            <div className="bg-slate-950/80 border border-emerald-500/10 p-4 rounded-xs text-[12px] sm:text-[13px] text-emerald-50/95 pl-4 border-l-2 border-l-emerald-400 leading-relaxed font-bold">
                               {target.resultContent}
                             </div>
                           </div>
